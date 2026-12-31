@@ -43,7 +43,7 @@ def img(p,w):
 
 # ============ COVER ============
 st.append(Spacer(1,3.2*cm))
-st.append(Paragraph("Rational Design, Synthesis &amp; Validation of a Novel Ferulic Acid Derivative Targeting COX-2 in Breast Cancer",cover_t))
+st.append(Paragraph("Rational Design, First Synthesis &amp; Computational Evaluation of a Ferulic Acid Derivative Targeting COX-2",cover_t))
 st.append(Spacer(1,0.5*cm))
 st.append(Paragraph("An end-to-end computational and wet-lab drug-discovery case study",cover_s))
 st.append(Spacer(1,0.3*cm))
@@ -51,7 +51,7 @@ st.append(Paragraph("Design &nbsp;&rarr;&nbsp; Dock &nbsp;&rarr;&nbsp; Molecular
 st.append(Spacer(1,1.4*cm))
 box=[["Lead candidate","FA19 — 4-(2-carboxyvinyl)-2-methoxyphenyl 4-methoxybenzoate (C18H16O6)"],
      ["Target","Cyclooxygenase-2 (COX-2), PDB 3LN1"],
-     ["Docking affinity (MOE)","-8.3 kcal/mol  (vs -5.5 parent control)"],
+     ["Predicted affinity (MOE)","-8.3 kcal/mol  (vs -5.5 parent control); predicted, never measured"],
      ["MD stability (50 ns)",f"Ca RMSD {md['RMSD_Ca_mean_sd'][0]:.2f} A; key H-bonds >80% occupancy"],
      ["Synthesis","Microwave-assisted, one-pot; up to 93% crude yield"],
      ["Author","Pharmacist | Computational Medicinal Chemistry"]]
@@ -69,20 +69,27 @@ st.append(PageBreak())
 # ============ EXEC SUMMARY ============
 st.append(Paragraph("Executive summary",h1))
 st.append(Paragraph(
- "This case study documents the complete discovery cycle for <b>FA19</b>, a novel ferulic acid derivative "
- "designed to inhibit cyclooxygenase-2 (COX-2), a validated target in breast-cancer-associated inflammation. "
- "The work spans computation and the wet lab: a 24-compound library was screened in silico, the lead was "
- "docked into COX-2 and shown to occupy the selectivity pocket, its complex was validated over a 50-nanosecond "
- "molecular-dynamics simulation, and the molecule was then synthesised by a green, microwave-assisted route and "
- "confirmed by spectroscopy. The project demonstrates a pharmacist executing a full Design-Test-Analyse-Make "
- "(DMTA) workflow end to end.",body))
+ "This case study documents the discovery cycle for <b>FA19</b>, a ferulic acid derivative designed to inhibit "
+ "cyclooxygenase-2 (COX-2). FA19 is not a new compound: it was designed and computationally evaluated against "
+ "COX-1 by this same research group (Tasha, Ekowati, Suzana &amp; Maulana, <i>Pharmacy Education</i> 23(4), "
+ "173-179, 2023), which docked it at about -8.28 kcal/mol and proposed it as an anti-thrombotic candidate. That "
+ "paper predicted the molecule; it did not make it. <b>The contribution here is the first synthesis of it</b> — "
+ "by a green, microwave-assisted route, with the structure confirmed by 1H NMR and FTIR — set inside a complete "
+ "computational workflow: a 24-compound library screened in silico, the compound docked into COX-2, and its "
+ "complex followed over a 50-nanosecond molecular-dynamics simulation. The project demonstrates a pharmacist "
+ "executing a full Design-Test-Analyse-Make (DMTA) workflow end to end. It is a synthesis-and-characterisation "
+ "result, not a potency or selectivity result.",body))
 st.append(Paragraph(
- f"<b>Key result.</b> FA19 introduces a bulky 4-methoxybenzoyl group that reaches the COX-2 hydrophobic accessory "
- f"pocket, improving predicted binding from -5.5 to <b>-8.3 kcal/mol</b>. Across a 50 ns simulation the protein "
+ f"<b>Key result.</b> FA19 carries a bulky 4-methoxybenzoyl group, introduced with the design intent of occupying "
+ f"the COX-2 hydrophobic accessory pocket, and its predicted binding improves from -5.5 to <b>-8.3 kcal/mol</b> "
+ f"relative to the parent. Across a 50 ns simulation the protein "
  f"backbone is stable (C-alpha RMSD {md['RMSD_Ca_mean_sd'][0]:.2f} +/- {md['RMSD_Ca_mean_sd'][1]:.2f} A) and the "
  f"ligand maintains hydrogen bonds to the canonical COX active-site residues "
  f"<b>Arg120 ({md['hbond_occupancy_pct'].get('R120','-')}%), Tyr355 ({md['hbond_occupancy_pct'].get('Y355','-')}%) "
- f"and Ser530 ({md['hbond_occupancy_pct'].get('S530','-')}%)</b>. The molecule is highly synthesizable "
+ f"and Ser530 ({md['hbond_occupancy_pct'].get('S530','-')}%)</b> — all three conserved between COX-1 and COX-2 — "
+ f"while <b>Arg513</b>, the residue lining the COX-2-specific side pocket, is contacted "
+ f"{md['hbond_occupancy_pct'].get('R513','-')}% of the time. The trajectory therefore places the ligand in the "
+ f"channel both isoforms share, not in the accessory pocket. The molecule is highly synthesizable "
  f"(SA score {scr['lead_SAscore']:.2f}, 0 Lipinski violations) and was prepared at up to <b>93% crude yield</b> "
  f"in a one-pot microwave reaction, establishing wet-lab feasibility for scale-up.",body))
 
@@ -92,7 +99,7 @@ wf=[["Phase","What was done","Headline outcome"],
     ["Design","Virtual screen of 24 derivatives; properties, drug-likeness, chemical space",
      f"{scr['n_pass_prefilter']}/{scr['n_library']} pass drug-likeness gate; FA19 clean + synthesizable"],
     ["Test","Dock into COX-2 (MOE; reproducible AutoDock Vina cross-check)",
-     "-8.3 kcal/mol; occupies COX-2 selectivity pocket"],
+     "-8.3 kcal/mol (MOE), -8.2 (Vina, rank 8 of 24); predicted only"],
     ["Analyse","50 ns molecular dynamics of the FA19-COX2 complex (YASARA)",
      "Stable complex; active-site H-bonds held >80% of trajectory"],
     ["Make","Green, microwave-assisted one-pot synthesis; NMR + FTIR",
@@ -120,10 +127,13 @@ st.append(Paragraph(
  f"{scr['n_library']}</b> on drug-likeness alone (QED {scr['lead_QED']:.2f}, SA score {scr['lead_SAscore']:.2f}, "
  f"{scr['lead_Lipinski_violations']} Lipinski violations).",body))
 st.append(Paragraph(
- "<b>FA19 is selected for binding, not for being the most drug-like molecule.</b> This is the correct logic of a "
- "screening funnel: filter out developability liabilities first, then let docking choose the lead from a clean "
- "pool. Critically, the ferulic series sits far from celecoxib in chemical space, so FA19 is a genuinely novel "
- "chemotype rather than a coxib analogue.",kbox))
+ f"<b>FA19 is neither the most drug-like compound in the library nor the strongest binder.</b> It ranks "
+ f"8th of {scr['n_library']} by docked affinity, and the top five of the drug-likeness ranking "
+ f"(FA23, FA21, FA22, FA20, FA1) does not include it. "
+ f"It was carried into synthesis because it was the compound this group had already predicted, not because the "
+ f"funnel selected it. In chemical space the ferulic series sits far from celecoxib, so it is structurally "
+ f"distinct from the coxib chemotype; distance in a two-component PCA of fingerprints is not, on its own, "
+ f"evidence of novelty.",kbox))
 st.append(KeepTogether([
     Table([[img(f"{R}/figures/fig2_qed_vs_sa.png",7.4*cm),
             img(f"{R}/figures/fig3_chemical_space_pca.png",7.4*cm)]],
@@ -136,30 +146,36 @@ st.append(Paragraph("Full screening methodology and the complete ranked table ar
 # ============ PHASE 2 TEST ============
 st.append(Paragraph("Phase 2 &nbsp;|&nbsp; Test — molecular docking",h1))
 st.append(Paragraph(
- "COX-2 selectivity arises from a hydrophobic accessory pocket that COX-1 lacks. FA19 was designed so that its "
- "4-methoxybenzoyl group reaches into this pocket. Docking in MOE (Molecular Operating Environment) lowered the "
+ "COX-2 selectivity is conventionally attributed to a hydrophobic accessory pocket that COX-1 lacks, and FA19 was "
+ "designed so that its 4-methoxybenzoyl group would reach into that pocket. That was the design intent; it is not "
+ "a result. Docking in MOE (Molecular Operating Environment) lowered the "
  "predicted binding energy from approximately <b>-5.5 kcal/mol</b> for the parent control to <b>-8.3 kcal/mol</b> "
- "for FA19 — a substantial gain consistent with the additional pocket contact.",body))
+ "for FA19 — a substantial gain, consistent with the added bulk as much as with any specific pocket contact. "
+ "<b>No selectivity evidence exists in this work: COX-1 was never docked here.</b> The group's earlier COX-1 "
+ "score for the same compound (about -8.28 kcal/mol) came from a different program under a different protocol, "
+ "so the two values cannot be subtracted into a selectivity ratio.",body))
 st.append(Paragraph(
- "To avoid depending on a single commercial score, the binding was cross-validated with a reproducible, "
+ "To avoid depending on a single commercial score, the binding was cross-checked with a reproducible, "
  "open-source <b>AutoDock Vina</b> pipeline (PDB 3LN1; grid box defined from the co-crystallised celecoxib). "
  "The protocol embeds a <b>celecoxib redocking positive control</b> — recovering the crystallographic pose "
- "(RMSD &lt; 2 A) is the evidence that the docking set-up is trustworthy before any FA19 number is interpreted. "
- "Because Vina and MOE use different scoring functions, agreement within roughly 1 kcal/mol is the meaningful "
- "criterion, not an identical value. Run across the full 24-compound library, the open-source pipeline placed "
+ "(RMSD &lt; 2 A) would be the evidence that the docking set-up is trustworthy before any FA19 number is "
+ "interpreted — but <b>that control has never been executed, so no redock RMSD exists in this repository and the "
+ "protocol remains unverified</b>. Because Vina and MOE use different scoring functions, agreement within roughly "
+ "1 kcal/mol is the meaningful criterion, not an identical value. Run across the full 24-compound library, the "
+ "open-source pipeline placed "
  "<b>FA19 at -8.2 kcal/mol (rank 8 of 24)</b> &mdash; within 0.1 kcal/mol of the MOE -8.3 &mdash; with the "
- "benzoxazines and bulky benzoyl esters as the strongest binders. Two independent engines converging on the "
- "same value is far stronger evidence than either alone. The notebooks "
- "(<font face='Courier'>Batch_Docking_Library_Vina.ipynb</font>, <font face='Courier'>FA19_COX2_Vina_redocking.ipynb</font>) "
- "run end to end on Google Colab.",body))
+ "benzoxazines and bulky benzoyl esters as the strongest binders. Agreement between two scoring functions is "
+ "reassuring, but it is not validation. The batch notebook "
+ "(<font face='Courier'>Batch_Docking_Library_Vina.ipynb</font>) is committed unexecuted and "
+ "runs end to end on Google Colab.",body))
 
 # ============ PHASE 3 ANALYSE (MD) ============
 st.append(PageBreak())
-st.append(Paragraph("Phase 3 &nbsp;|&nbsp; Analyse — molecular dynamics validation",h1))
+st.append(Paragraph("Phase 3 &nbsp;|&nbsp; Analyse — molecular dynamics",h1))
 st.append(Paragraph(
  f"The FA19-COX2 complex was simulated for <b>{md['sim_length_ns']:.0f} ns</b> in YASARA "
  f"({md['frames']} frames, {md['frame_spacing_ps']:.0f} ps spacing). Docking gives a static snapshot; molecular "
- "dynamics tests whether the predicted binding survives thermal motion and solvation. It does.",body))
+ "dynamics tests whether the predicted binding survives thermal motion and solvation. The complex stayed intact over the run.",body))
 mtab=[["Metric","Mean +/- SD (10-50 ns)","Interpretation"],
       ["C-alpha RMSD",f"{md['RMSD_Ca_mean_sd'][0]:.2f} +/- {md['RMSD_Ca_mean_sd'][1]:.2f} A","stable protein fold"],
       ["Backbone RMSD",f"{md['RMSD_backbone_mean_sd'][0]:.2f} +/- {md['RMSD_backbone_mean_sd'][1]:.2f} A","no large conformational drift"],
@@ -173,12 +189,15 @@ t.setStyle(TableStyle([("BACKGROUND",(0,0),(-1,0),TEAL),("TEXTCOLOR",(0,0),(-1,0
     ("TOPPADDING",(0,0),(-1,-1),4),("BOTTOMPADDING",(0,0),(-1,-1),4),("LEFTPADDING",(0,0),(-1,-1),6)]))
 st.append(t); st.append(Spacer(1,6))
 st.append(Paragraph(
- f"<b>Mechanistically, FA19 binds where a real COX inhibitor should.</b> It maintains hydrogen bonds to "
+ f"<b>The hydrogen-bond pattern places FA19 in the channel both isoforms share.</b> It maintains hydrogen bonds to "
  f"<b>Arg120 ({md['hbond_occupancy_pct'].get('R120','-')}%)</b> and <b>Tyr355 ({md['hbond_occupancy_pct'].get('Y355','-')}%)</b> "
  f"— the constriction-site residues that anchor carboxylate-bearing inhibitors — and to <b>Ser530 "
  f"({md['hbond_occupancy_pct'].get('S530','-')}%)</b>, the catalytic serine acetylated by aspirin. FA19's own "
  "carboxylic acid is the anchor, recapitulating the canonical COX binding mode and holding it for the great "
- "majority of the trajectory.",kbox))
+ f"majority of the trajectory. All three residues are conserved between COX-1 and COX-2, and <b>Arg513</b> — "
+ f"which lines the COX-2-specific side pocket (His513 in COX-1) — is contacted "
+ f"{md['hbond_occupancy_pct'].get('R513','-')}% of the time, so this trajectory does not support the "
+ f"accessory-pocket rationale behind the design.",kbox))
 st.append(img(f"{R}/figures/md1_stability_panel.png",15.5*cm))
 st.append(Paragraph("Molecular-dynamics summary: (a) protein backbone RMSD, (b) ligand drift vs. internal "
                     "conformation, (c) radius of gyration, (d) protein-ligand hydrogen-bond occupancy.",cap))
@@ -238,14 +257,17 @@ st.append(Paragraph(
 st.append(PageBreak())
 st.append(Paragraph("From bench to pilot — feasibility &amp; scale-up case",h1))
 st.append(Paragraph(
- "Taken together, the data support advancing FA19 toward a pilot-scale process and an industry conversation. "
- "The argument rests on three pillars:",body))
+ "Taken together, the work supports taking the synthesis to pilot scale and running the first assays; it does not "
+ "support a potency or selectivity claim, because neither has been measured. The case rests on three pillars:",body))
 for txt in [
  "<b>Developability.</b> FA19 is drug-like by construction: molecular weight 328, cLogP 3.0, zero Lipinski "
- "violations, no PAINS/Brenk alerts, and a favourable synthetic-accessibility score (1.85).",
- "<b>Target engagement.</b> Strong predicted binding (-8.3 kcal/mol) is backed by a 50 ns molecular-dynamics "
- "simulation showing a stable complex and persistent hydrogen bonds to the canonical COX-2 active-site residues "
- "— evidence the binding is mechanistically meaningful, not a docking artefact.",
+ "violations, no PAINS alerts, and a favourable synthetic-accessibility score (1.85). It does carry two Brenk "
+ "alerts, both design features: the Michael acceptor intrinsic to the cinnamate (Michael_acceptor_1) and the "
+ "deliberately introduced phenol ester (phenol_ester).",
+ "<b>Predicted target engagement.</b> The predicted binding is strong (-8.3 kcal/mol in MOE, -8.2 in Vina) and a "
+ "50 ns molecular-dynamics simulation shows a stable complex with persistent hydrogen bonds to the canonical COX "
+ "active-site residues. Every one of those numbers is computed; no binding, inhibition or cell activity has been "
+ "measured.",
  "<b>Manufacturability.</b> The synthesis is green and scalable: a one-pot, microwave-assisted condensation "
  "reaching 93% crude yield in 20 minutes, with a simple aqueous work-up (filtration/washing) and recrystallisation "
  "for purification. Reaction times in minutes (vs. hours by reflux) translate into throughput and energy savings, "
@@ -260,16 +282,18 @@ st.append(Paragraph(
 # ============ LIMITATIONS + METHODS ============
 st.append(Paragraph("Honest limitations",h1))
 for txt in [
- "<b>No experimental bioactivity yet.</b> Binding is predicted (docking) and dynamically stable (MD), but no "
- "measured IC50/inhibition or cell data are included. These are the necessary next experiments.",
+ "<b>No experimental bioactivity.</b> Binding is predicted (docking) and the complex is dynamically stable (MD), "
+ "but no IC50, enzyme assay or cell data exist anywhere in this project. These are the necessary next experiments.",
  "<b>QED reporting.</b> The RDKit default QED for FA19 is ~0.50; a different tool/weighting can give other values. "
  "Any reported figure should state its method.",
- "<b>Confirm the redock control each run.</b> The whole-library Vina docking is done (FA19 -8.2 vs MOE -8.3); the celecoxib redock positive control "
- "(RMSD &lt; 2 A) for its FA19 number to be trusted.",
+ "<b>The redock control has not been run.</b> The whole-library Vina docking is done (FA19 -8.2 vs MOE -8.3), but "
+ "the celecoxib redocking positive control (RMSD &lt; 2 A) has never been executed, so the docking protocol here "
+ "is unverified and its FA19 number must be read with that caveat.",
  "<b>Yield is crude.</b> The headline 93% is crude yield; isolated/pure yield after recrystallisation is lower "
  "(e.g. 17.1% in one entry) and is a clear process-optimisation target.",
- "<b>Screening library shown here is representative.</b> The exact professor-supplied FA1-FA24 conclusions follow "
- "once those SMILES are loaded into the pipeline.",
+ "<b>The affinity gain does not survive size normalisation.</b> The 4-methoxybenzoyl group adds about 134 Da of "
+ "bulk and docking scores scale with heavy-atom count; by ligand efficiency FA19 ranks 23rd of 24 in this library, "
+ "behind the parent ferulic acid.",
 ]:
     st.append(Paragraph("&bull;&nbsp; "+txt,bullet))
 
@@ -278,10 +302,10 @@ st.append(Paragraph(
  "<b>Design:</b> RDKit descriptors, QED, Ertl-Schuffenhauer SA score, Lipinski/Veber/Egan filters, PAINS+Brenk "
  "catalogues; Morgan fingerprints (radius 2, 2048 bits) with PCA and Butina clustering (scikit-learn). "
  "<b>Test:</b> MOE docking; reproducible AutoDock Vina + Meeko pipeline on PDB 3LN1 with a celecoxib positive "
- "control. <b>Analyse:</b> 50 ns YASARA molecular dynamics; RMSD/Rg/H-bond analysis in Python. "
+ "control cell that has not been executed. <b>Analyse:</b> 50 ns YASARA molecular dynamics; RMSD/Rg/H-bond analysis in Python. "
  "<b>Make:</b> microwave-assisted one-pot Doebner condensation; structure by 1H NMR (399.78 MHz) and FTIR. "
- "All computational code, data, figures, and the docking notebook are provided in the project repository so every "
- "number reproduces.",body))
+ "All computational code, data, figures, and the (unexecuted) docking notebook are provided in the project "
+ "repository. Re-running reproduces the tabulated numbers; the committed figures were rendered under different library versions.",body))
 rule(NAVY,1.0)
 st.append(Paragraph("Project repository: virtual-screening pipeline (screen.py, plots.py), MD analysis "
  "(md_analysis.py), synthesis figure (synthesis_optimization.py), QSAR scaffold (qsar_template.py), docking "
