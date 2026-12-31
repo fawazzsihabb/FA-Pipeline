@@ -6,3 +6,5 @@ venv/
 data/qsar_predictions.csv
 data/admet_predictions.csv
 .DS_Store
+*.patch
+COMMIT_MSG.txt
