@@ -100,7 +100,7 @@ bars=ax[1,1].bar(labs,vals,color=[TEAL if v>=50 else AMBER for v in vals],edgeco
 ax[1,1].set_title("(d) Protein-ligand H-bond occupancy"); ax[1,1].set_ylabel("% of frames")
 ax[1,1].set_ylim(0,100)
 for b,v in zip(bars,vals): ax[1,1].text(b.get_x()+b.get_width()/2,v+1.5,f"{v:.0f}%",ha="center",fontsize=8.5,fontweight="bold")
-fig.suptitle("Molecular-dynamics validation of the FA19-COX2 complex (50 ns, YASARA)",fontsize=13,fontweight="bold")
+fig.suptitle("Molecular dynamics of the FA19-COX2 complex (50 ns, YASARA)",fontsize=13,fontweight="bold")
 fig.tight_layout(rect=[0,0,1,0.97])
 fig.savefig(f"{OUT}/figures/md1_stability_panel.png"); plt.close(fig)
 
@@ -112,7 +112,7 @@ labs=[r for r,_ in keep]; vals=[v for _,v in keep]
 bars=ax.bar(labs,vals,color=[TEAL if v>=50 else AMBER for v in vals],edgecolor="white")
 for b,v in zip(bars,vals): ax.text(b.get_x()+b.get_width()/2,v+1.5,f"{v:.0f}%",ha="center",fontweight="bold")
 ax.set_ylabel("H-bond occupancy (% of 50 ns)"); ax.set_ylim(0,100)
-ax.set_title("FA19 engages the canonical COX-2 active-site triad")
+ax.set_title("H-bond occupancy: residues conserved between COX-1 and COX-2")
 ax.text(0.5,-0.16,"Arg120 / Tyr355 = carboxylate constriction site   |   Ser530 = aspirin-acetylation residue",
         transform=ax.transAxes,ha="center",fontsize=8,color="#555")
 fig.tight_layout(); fig.savefig(f"{OUT}/figures/md2_hbond_occupancy.png"); plt.close(fig)

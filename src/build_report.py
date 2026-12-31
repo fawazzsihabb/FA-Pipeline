@@ -47,18 +47,19 @@ def img(path,w):
 # ---------- header ----------
 st.append(Paragraph("Virtual Screening of Ferulic Acid Derivatives Targeting COX-2",title))
 st.append(Paragraph("Computational property profiling, drug-likeness filtering, and chemical-space "
-                    "analysis of a 24-compound library, with selection of lead candidate FA19",subtitle))
+                    "analysis of the 24-compound FA1-FA24 library, and where the synthesis candidate FA19 sits "
+                    "within it",subtitle))
 rule()
 today=datetime.date.today().strftime("%d %B %Y")
 st.append(Paragraph(f"DMTA phase: Design / Test &nbsp;|&nbsp; Target: cyclooxygenase-2 (COX-2) &nbsp;|&nbsp; "
-                    f"Indication: breast cancer &nbsp;|&nbsp; Report generated: {today}",meta))
+                    f"Indication (design intent): breast cancer &nbsp;|&nbsp; Report generated: {today}",meta))
 st.append(Spacer(1,8))
 
 # ---------- executive summary ----------
 st.append(Paragraph("Executive summary",h1))
 lead=lib[lib["id"]=="FA19"].iloc[0]
 st.append(Paragraph(
-    f"A representative library of <b>{summ['n_library']} ferulic acid derivatives</b> spanning alkyl/aralkyl "
+    f"The project's library of <b>{summ['n_library']} ferulic acid derivatives</b> (FA1-FA24) spanning alkyl/aralkyl "
     f"esters, amides, phenolic acylations, bulky aroyl esters, and ring-fused analogues was profiled in silico. "
     f"All compounds were scored for physicochemical properties, drug-likeness (QED), synthetic accessibility "
     f"(SA score), and structural-alert liabilities (PAINS, Brenk), then ranked through a transparent screening "
@@ -66,13 +67,13 @@ st.append(Paragraph(
     f"(&le;1 Lipinski violation, Veber-compliant, no PAINS alerts), indicating the ferulic scaffold is "
     f"intrinsically well-behaved; the two exceptions (FA2, a catechol, and FA24) were flagged by PAINS, not by physicochemical rules.",body))
 st.append(Paragraph(
-    f"The lead candidate <b>FA19</b> (4-(2-carboxyvinyl)-2-methoxyphenyl 4-methoxybenzoate, C<sub>18</sub>H<sub>16</sub>O<sub>6</sub>) "
+    f"The synthesis candidate <b>FA19</b> (4-(2-carboxyvinyl)-2-methoxyphenyl 4-methoxybenzoate, C<sub>18</sub>H<sub>16</sub>O<sub>6</sub>) "
     f"ranks <b>#{summ['lead_rank_by_druglikeness']} of {summ['n_library']}</b> on drug-likeness alone "
     f"(QED {summ['lead_QED']:.2f}, SA score {summ['lead_SAscore']:.2f}, {summ['lead_Lipinski_violations']} Lipinski violations). "
-    f"This is the intended result: FA19 is <b>not</b> selected for being the most drug-like molecule, but for its "
-    f"predicted binding to the COX-2 hydrophobic accessory pocket (docking, reported separately). The screening "
-    f"establishes that FA19 sits in clean, synthesizable, drug-like chemical space, qualifying it for the docking "
-    f"and molecular-dynamics stages that justify synthesis.",body))
+    f"It is neither the most drug-like molecule in the set nor its strongest predicted binder, and this funnel did not "
+    f"pick it: FA19 was carried forward because it is the compound the group had already predicted computationally and "
+    f"had not yet made. What the screening establishes is that FA19 sits in clean, synthesizable, drug-like chemical "
+    f"space - the ground on which the docking, molecular-dynamics and synthesis stages build.",body))
 
 # KPI strip
 kpi=[["Library","Pass drug-likeness gate","FA19 QED","FA19 SA score","FA19 Lipinski viol."],
@@ -93,12 +94,12 @@ st.append(t); st.append(Spacer(1,4))
 st.append(Paragraph("1 · Objective and workflow",h1))
 st.append(Paragraph(
     "This work executes the Design and Test stages of an industry-standard DMTA (Design–Make–Test–Analyse) "
-    "drug-discovery cycle. The objective is to triage a focused library of ferulic acid derivatives and identify "
-    "a single lead worth synthesizing, using reproducible open-source cheminformatics rather than relying solely "
+    "drug-discovery cycle. The objective is to triage a focused library of ferulic acid derivatives and to place the "
+    "compound taken into synthesis, FA19, in that context, using reproducible open-source cheminformatics rather than relying solely "
     "on a commercial docking score. The funnel is intentionally ordered: <b>(i)</b> compute properties, "
     "<b>(ii)</b> apply rule-based drug-likeness and structural-alert filters, <b>(iii)</b> assess synthesizability, "
-    "<b>(iv)</b> map chemical-space diversity, then <b>(v)</b> dock survivors and <b>(vi)</b> validate the winner "
-    "by molecular dynamics.",body))
+    "<b>(iv)</b> map chemical-space diversity, then <b>(v)</b> dock survivors and <b>(vi)</b> examine the "
+    "carried-forward candidate by molecular dynamics.",body))
 
 st.append(Paragraph("2 · Compound library",h1))
 cls_counts=lib["klass"].value_counts()
@@ -114,12 +115,13 @@ t.setStyle(TableStyle([
 st.append(Paragraph(
     f"The library comprises {len(lib)} derivatives built on the ferulic acid core "
     "((E)-3-(4-hydroxy-3-methoxyphenyl)prop-2-enoic acid), functionalised at the carboxylic acid (esters, amides) "
-    "and the phenolic hydroxyl (acylations, bulky aroyl esters), plus a ring-fused analogue. The parent ferulic "
+    "and the phenolic hydroxyl (acylations, bulky aroyl esters), plus benzoxazine-fused analogues. The parent ferulic "
     "acid is retained as a control and celecoxib as a reference COX-2 inhibitor.",body))
 st.append(t); st.append(Spacer(1,4))
 st.append(Paragraph(
-    "<b>Note —</b> this is a representative demonstration library. To screen the exact professor-supplied FA1–FA24 set, "
-    "replace <font face='Courier'>data/library.csv</font> with those SMILES; the pipeline is otherwise unchanged.",note))
+    "<b>Note —</b> these are the project's own FA1–FA24 structures, read from "
+    "<font face='Courier'>data/library.csv</font> (columns id, smiles, optional name, klass); swapping in a different "
+    "library needs no code change.",note))
 
 st.append(Paragraph("3 · Computational methods",h1))
 for txt in [
@@ -134,9 +136,9 @@ for txt in [
     "directly informing the Make stage.",
     f"<b>Chemical space / unsupervised ML.</b> 2048-bit Morgan fingerprints (radius 2) feed principal-component analysis "
     f"(scikit-learn {sklearn.__version__}) and Butina clustering (Tanimoto distance, cutoff 0.45). Tanimoto similarity to "
-    "celecoxib benchmarks novelty against a known inhibitor.",
+    "celecoxib measures structural distance from a known inhibitor chemotype.",
     "<b>Composite drug-likeness score.</b> A transparent, normalised index = 0.55 x QED + 0.30 x synthetic-ease "
-    "+ 0.15 x gate-pass, used only to order the pre-docking pool (binding affinity is the decisive downstream filter).",
+    "+ 0.15 x gate-pass, used only to order the pre-docking pool (binding affinity is assessed separately downstream).",
 ]:
     st.append(Paragraph("&bull;&nbsp; "+txt,bullet))
 
@@ -147,7 +149,7 @@ st.append(Paragraph("4 · Results",h1))
 
 st.append(Paragraph("4.1 Property distributions and the drug-likeness gate",h2))
 st.append(Paragraph(
-    f"Across the library, molecular weight, cLogP, and TPSA fall well within Lipinski/Veber limits; the lead FA19 "
+    f"Across the library, molecular weight, cLogP, and TPSA fall well within Lipinski/Veber limits; FA19 "
     f"(dashed red line) sits inside every distribution. {summ['n_pass_prefilter']} of {summ['n_library']} compounds pass the drug-likeness gate, "
     "so only the two PAINS-flagged compounds are set aside here — diversity and binding, not gross property liabilities, drive the "
     "downstream selection.",body))
@@ -169,11 +171,11 @@ st.append(KeepTogether([
 st.append(KeepTogether([
     Paragraph("4.3 Chemical-space coverage (PCA + clustering)",h2),
     Paragraph(
-    f"PCA on Morgan fingerprints (PC1+PC2 capture ~43% of variance) shows the derivatives spreading by structural "
+    f"PCA on Morgan fingerprints (PC1+PC2 capture ~44% of variance) shows the derivatives spreading by structural "
     f"class, with Butina clustering resolving 5 chemotype families at a Tanimoto cutoff of 0.45. Celecoxib lies far "
-    f"from every derivative, confirming the ferulic series occupies novel chemical space rather than mimicking the "
-    f"reference inhibitor. FA19 clusters with the bulky aroyl esters that were designed to reach the COX-2 accessory "
-    f"pocket.",body),
+    f"from every derivative, so the ferulic series is structurally distinct from the coxib chemotype; distance in a "
+    f"two-component PCA of fingerprint space is not in itself evidence of novelty. FA19 clusters with the bulky aroyl "
+    f"esters that the design intended to reach the COX-2 accessory pocket.",body),
     img(f"{OUT}/figures/fig3_chemical_space_pca.png",13.8*cm),
     Paragraph("Figure 3. Chemical space by PCA on Morgan fingerprints, coloured by structural class. "
               "FA19 (star) and celecoxib (diamond) highlighted.",cap)]))
@@ -184,7 +186,7 @@ st.append(KeepTogether([
     Paragraph("Figure 4. Top-15 candidates by composite drug-likeness score (pre-docking). FA19 highlighted in red.",cap)]))
 
 # ---------- results table ----------
-st.append(Paragraph("4.5 Screening table (top candidates + lead)",h2))
+st.append(Paragraph("4.5 Screening table (top candidates + FA19)",h2))
 show=lib.sort_values("rank").head(12).copy()
 if "FA19" not in show["id"].values:
     show=pd.concat([show,lib[lib["id"]=="FA19"]],ignore_index=True)
@@ -213,33 +215,44 @@ st.append(Paragraph("MW in Da; Ro5 = Lipinski violations; Score = composite pre-
                     "Full table with all descriptors in data/screening_results.csv.",small))
 
 # ---------- rationale ----------
-st.append(Paragraph("5 · Why FA19 is the lead",h1))
+st.append(Paragraph("5 · Why FA19 was carried into synthesis",h1))
 st.append(Paragraph(
-    "FA19 introduces a bulky 4-methoxybenzoyl group on the ferulic phenol, designed to occupy the hydrophobic "
-    "accessory pocket that distinguishes COX-2 from COX-1 and underlies coxib selectivity. In MOE, this drops the "
-    "predicted binding energy from approximately -5.5 kcal/mol (parent control) to -8.3 kcal/mol. The role of this "
-    "screening report is to show that the binding gain is not bought at the expense of developability: FA19 remains "
-    "drug-like (0 Lipinski violations, Veber- and Egan-compliant, no PAINS/Brenk alerts) and highly synthesizable "
-    "(SA score 1.85). The combination — strong predicted binding from docking plus clean properties from screening — "
-    "is what qualifies FA19 for molecular-dynamics validation and wet-lab synthesis.",body))
+    "FA19 introduces a bulky 4-methoxybenzoyl group on the ferulic phenol. The design intent was to reach the "
+    "hydrophobic accessory pocket that distinguishes COX-2 from COX-1; that remains an intent rather than a result, "
+    "since nothing in this repository shows the ligand occupying that pocket, and COX-1 was never docked here, so no "
+    "selectivity comparison can be drawn. The compound is also not new: this group designed and docked it into COX-1 "
+    "(about -8.28 kcal/mol) in Tasha, Ekowati, Suzana &amp; Maulana, Pharmacy Education 23(4), 173-179 (2023), which "
+    "predicted it but did not make it. In MOE the predicted COX-2 binding energy is -8.3 kcal/mol against "
+    "approximately -5.5 kcal/mol for the parent control, but that gain tracks the roughly 134 Da of added bulk: "
+    "per heavy atom, FA19 ranks 23rd of 24 on ligand efficiency, behind the parent acid. What this screening report "
+    "establishes is narrower — that the added bulk is not bought at the expense of developability: FA19 remains "
+    "drug-like (0 Lipinski violations, Veber- and Egan-compliant, no PAINS alerts; 2 Brenk alerts, the cinnamate "
+    "Michael acceptor intrinsic to ferulic acid and the deliberately introduced phenol ester) and highly synthesizable "
+    "(SA score 1.85). Clean properties and an easy route are what made it a practical target for the first synthesis "
+    "of a compound the group had only predicted, characterised here by 1H NMR and FTIR.",body))
 
 st.append(Paragraph("6 · Limitations and honest caveats",h1))
 for txt in [
     "<b>QED definition.</b> The QED reported here (RDKit default, ~0.50 for FA19) is the reproducible open-source value. "
     "A previously cited 0.74 likely came from a different tool or weighting; any portfolio claim should state the method.",
-    "<b>Representative library.</b> Results illustrate the pipeline on a representative derivative set; the exact "
-    "FA1–FA24 conclusions follow once the real SMILES are loaded.",
-    "<b>Docking is pending in this report.</b> The decisive affinity ranking is produced by the separate AutoDock Vina "
-    "re-docking pipeline, which must include a celecoxib positive-control redock (RMSD &lt; 2 angstrom) to be trusted.",
-    "<b>No experimental bioactivity.</b> No measured IC50/inhibition data are included; predicted properties are not a "
-    "substitute for assays. A supervised QSAR extension is provided but requires labelled COX-2 data (e.g. ChEMBL).",
+    "<b>Prior art.</b> FA19 is not a new compound: this group designed and docked it into COX-1 (about -8.28 kcal/mol) "
+    "in Tasha, Ekowati, Suzana &amp; Maulana, Pharmacy Education 23(4), 173-179 (2023). COX-1 was not docked in this "
+    "work, and the two scores come from different programs under different protocols, so they cannot be combined into a "
+    "selectivity ratio.",
+    "<b>Docking is reported separately, and its protocol is unverified.</b> The affinity ranking is produced by the "
+    "separate AutoDock Vina pipeline, whose celecoxib positive-control redock (RMSD &lt; 2 angstrom) has never been "
+    "executed, so no redock RMSD exists here. Agreement between two scoring functions is reassuring, but it is not "
+    "validation of the protocol.",
+    "<b>No experimental bioactivity.</b> No IC50, enzyme-inhibition or cell data exist for this compound; every "
+    "activity figure here and downstream is predicted, and prediction is not a substitute for an assay. A supervised "
+    "QSAR extension is provided but requires labelled COX-2 data (e.g. ChEMBL).",
 ]:
     st.append(Paragraph("&bull;&nbsp; "+txt,bullet))
 
 st.append(Paragraph("7 · Next steps",h1))
 for txt in [
     "Dock all gate-passing candidates with the AutoDock Vina notebook; confirm protocol with celecoxib redock RMSD.",
-    "Carry the best-binding, property-clean candidate (FA19) into YASARA molecular dynamics; extract RMSD/RMSF stability.",
+    "Carry the property-clean synthesis candidate (FA19) into YASARA molecular dynamics; extract RMSD/RMSF stability.",
     "Document the green-chemistry synthesis, purification, and NMR/FTIR characterisation as the Make-stage feasibility evidence.",
     "Compile design + dock + MD + synthesis into the industry pitch (developability + manufacturability narrative).",
 ]:

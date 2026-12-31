@@ -156,4 +156,4 @@ print(f"Pass drug-likeness gate: {summary['n_pass_prefilter']}  (Ro5 <=1 viol, V
 print(f"FA19 lead -> rank {summary['lead_rank_by_druglikeness']} by drug-likeness | QED {summary['lead_QED']} | SA {summary['lead_SAscore']} | Ro5 viol {summary['lead_Lipinski_violations']} | passes gate: {summary['lead_passes_prefilter']}")
 print("\nTop 5 by drug-likeness score:")
 print(df.head(5)[["rank","id","name","DrugLikeScore","QED","SAscore","Sim_celecoxib"]].to_string(index=False))
-print("\nSaved: data/screening_results.csv, data/library.csv, data/summary.json")
+print("\nSaved: data/screening_results.csv, data/library_canonical.csv, data/summary.json")
