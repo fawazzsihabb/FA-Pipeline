@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+data/qsar_predictions.csv
+data/admet_predictions.csv
+.DS_Store

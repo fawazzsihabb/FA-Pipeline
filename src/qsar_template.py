@@ -50,6 +50,9 @@ def main():
         print("and must NOT be reported as real bioactivity predictions.")
         print("="*70)
         lib = pd.read_csv(os.path.join(ROOT, "data", "library.csv"))
+    # library.csv carries id/klass/smiles; the report expects a display name.
+    if "name" not in lib.columns:
+        lib["name"] = lib["id"]
         train = lib.copy()
         rng = np.random.default_rng(0)
         train["pIC50"] = rng.normal(6.0, 1.0, len(train)).round(2)   # FAKE labels
@@ -70,6 +73,9 @@ def main():
     # fit on all labelled data, predict the screened ferulic library
     model.fit(Xtr, ytr)
     lib = pd.read_csv(os.path.join(ROOT, "data", "library.csv"))
+    # library.csv carries id/klass/smiles; the report expects a display name.
+    if "name" not in lib.columns:
+        lib["name"] = lib["id"]
     Xlib, keepl = featurize(lib["smiles"])
     pred = model.predict(Xlib)
     out = lib.iloc[keepl].copy()

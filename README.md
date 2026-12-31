@@ -9,11 +9,35 @@ Virtual screening → molecular docking → molecular-dynamics validation → gr
 
 ## TL;DR
 
-I took a virtual library of ferulic acid derivatives, screened it computationally, identified a lead that binds the COX-2 selectivity pocket, validated its stability by molecular dynamics, and synthesized it with a green-chemistry route — then packaged the whole thing as reproducible code. This repository is the computational core: **a screening pipeline you can clone and run, a docking notebook, and a screening report generated entirely from the code's own output.**
+I took a virtual library of ferulic acid derivatives, screened it computationally, identified a lead, simulated its complex by molecular dynamics, and synthesized it with a green-chemistry route — then packaged the whole thing as reproducible code. This repository is the computational core: **a screening pipeline you can clone and run, a docking notebook, and a screening report generated entirely from the code's own output.**
 
 The lead, **FA19** (*4-(2-carboxyvinyl)-2-methoxyphenyl 4-methoxybenzoate*, C18H16O6), introduces a bulky 4-methoxybenzoyl group designed to occupy the hydrophobic accessory pocket that distinguishes COX-2 from COX-1, improving predicted binding from ~−5.5 kcal/mol (parent) to **−8.3 kcal/mol** (MOE).
 
 📄 **Start here: [`FA19_portfolio_case_study.pdf`](FA19_portfolio_case_study.pdf)** — the full end-to-end story (design → dock → MD → synthesis → pitch) in one document.
+
+---
+
+## Correction: prior art, and what this project can and cannot claim
+
+**Read this before the results.** Two claims in earlier versions of this README do not survive contact with the literature, including my own group's.
+
+**1. FA19 is not novel, and it was first reported against COX-1.** The compound — 4-(4-methoxy)benzoyloxy-3-methoxycinnamic acid — was designed and computationally evaluated in [Tasha, Ekowati, Suzana & Maulana, *Pharmacy Education* **23**(4), 173–179 (2023)](https://pharmacyeducation.fip.org/pharmacyeducation/article/view/2276), from the same research group as this thesis. That paper docked it into **COX-1**, reported a binding energy of about **−8.28 kcal/mol**, and concluded it was a candidate **anti-thrombotic**. It predicted the compound and judged it feasible to synthesise; it did not make it.
+
+**2. The COX-2 selectivity claim is therefore unsupported.** A COX-1 score of −8.28 against a COX-2 score of −8.3 is a selectivity ratio of essentially **1:1**. Worse, the hydrogen bonds this project's own MD reports — **Arg120, Tyr355, Ser530** (`data/md_summary.json`) — are *conserved between COX-1 and COX-2*. They are constriction-site residues, not the COX-2 accessory pocket the design argument invokes. **COX-1 was never docked in this work**, so no selectivity comparison exists here at all.
+
+**What this project does contribute:** the **first synthesis** of a compound the group had only predicted, by a microwave-assisted green route, with structural confirmation by ¹H NMR and FTIR. That is a synthesis-and-characterisation result, not a potency or selectivity result.
+
+**What is not established:**
+
+| Claim | Status |
+|---|---|
+| FA19 binds COX-2 | Predicted by docking only. No measured affinity. |
+| FA19 is COX-2 **selective** | **Unsupported.** No COX-1 docking here; prior art gives ~1:1. |
+| FA19 inhibits COX-2 | **No assay has ever been run.** No IC50, no enzyme data, no cell data. |
+| FA19 is useful in breast cancer | Premise is weak: the REACT trial (n=2,639, adjuvant celecoxib vs placebo, ERBB2-negative breast cancer) found no disease-free survival benefit, HR 0.97, *P* = .75. |
+| FA19 was synthesised and characterised | **Yes** — ¹H NMR and FTIR. ¹³C NMR, HRMS and an HPLC purity trace are still outstanding. |
+
+The headline improvement (−5.5 → −8.3 kcal/mol) also reverses under size normalisation: the 4-methoxybenzoyl group adds ~134 Da of bulk, and docking scores scale with heavy-atom count. By **ligand efficiency**, which `data/docking_results.csv` already computes, FA19 ranks **23rd of 24** — the parent ferulic acid is the markedly more efficient binder.
 
 ---
 
@@ -22,7 +46,7 @@ The lead, **FA19** (*4-(2-carboxyvinyl)-2-methoxyphenyl 4-methoxybenzoate*, C18H
 | Phase | What was done | Tools | Status in this repo |
 |------|----------------|-------|---------------------|
 | **Design** | Screen the real 24-compound library (FA1–FA24): properties, drug-likeness, synthesizability, chemical space | RDKit, scikit-learn | ✅ Code + report |
-| **Predict (AI/ML)** | ADMET profile (40+ endpoints) for all 24 + a COX-2 QSAR potency model | ADMET-AI, ChEMBL, scikit-learn | ✅ Notebooks + figures |
+| **Predict (AI/ML)** | ADMET profile (41 endpoints) for all 24 + a COX-2 QSAR potency model | ADMET-AI, ChEMBL, scikit-learn | ✅ Notebooks + figures |
 | **Test (dock)** | Dock the whole library into COX-2 (PDB 3LN1) + cross-validate the MOE score | AutoDock Vina, Meeko | ✅ Batch + single notebooks |
 | **Analyse (MD)** | 50 ns MD of the FA19–COX-2 complex; RMSD, Rg, H-bond occupancy | YASARA, matplotlib | ✅ Analysis + figures |
 | **Make** | Green-chemistry, microwave-assisted, one-pot synthesis; NMR + FTIR confirmation | Wet lab, NMR / FTIR | ✅ Documented + figure |
@@ -32,7 +56,7 @@ The lead, **FA19** (*4-(2-carboxyvinyl)-2-methoxyphenyl 4-methoxybenzoate*, C18H
 ## What's in here
 
 ```
-ferulic-cox2-screening/
+FA-Pipeline/
 ├── README.md
 ├── requirements.txt
 ├── FA19_portfolio_case_study.pdf       # ⭐ the full end-to-end case study
@@ -47,12 +71,10 @@ ferulic-cox2-screening/
 │   └── qsar_template.py          # supervised ML scaffold (needs labelled ChEMBL data)
 ├── notebooks/
 │   ├── Batch_Docking_Library_Vina.ipynb      # dock ALL 24 into COX-2, ranked  ⭐
-│   ├── FA19_COX2_Vina_redocking.ipynb         # single-ligand annotated docking
 │   ├── Molecular_Docking_Tutorial_OpenSource.ipynb  # learn docking from scratch
-│   ├── AI_Docking_gnina_FA19_COX2.ipynb       # CNN-scored (AI) docking
-│   ├── ADMET_profiling_ADMET-AI.ipynb         # 50+ ADMET endpoints (executed)
+│   ├── ADMET_profiling_ADMET-AI.ipynb         # 41 ADMET endpoints (executed)
 │   ├── QSAR_COX2_v2_PubChem_REST.ipynb        # COX-2 potency model (executed)
-│   └── GROMACS_MD_simple.ipynb                # full MD workflow (verified)
+│   └── GROMACS_MD_simple.ipynb                # GROMACS reference run on lysozyme (1AKI) — NOT the FA19 system
 ├── data/
 │   ├── library.csv               # the real FA1–FA24 SMILES
 │   ├── screening_results.csv     # full descriptor + filter + score table
@@ -95,7 +117,7 @@ The real 24-compound library (FA1–FA24): a hydrocinnamic acid (FA1), a series 
 | QED (RDKit, default) | 0.50 | mid-pack (#15/24) |
 | SA score (1 easy – 10 hard) | 1.85 | highly synthesizable |
 | Lipinski violations | 0 | passes gate |
-| PAINS / Brenk alerts | 0 / 0 | clean |
+| PAINS / Brenk alerts | 0 / 2 | both Brenk hits are design features: the cinnamate Michael acceptor (`Michael_acceptor_1`) intrinsic to ferulic acid, and the `phenol_ester` deliberately introduced. The gate screens PAINS only. |
 
 **Chemical space (PCA + Butina):** PC1+PC2 capture ~44% of variance; clustering resolves 5 chemotype families. Celecoxib (reference COX-2 inhibitor) lies far from every derivative — the ferulic series occupies **novel chemical space** rather than mimicking a known coxib.
 
@@ -114,7 +136,7 @@ The real 24-compound library (FA1–FA24): a hydrocinnamic acid (FA1), a series 
 
 Two machine-learning layers complement the physics-based screening and docking.
 
-**ADMET profile — all 24 molecules** ([`notebooks/ADMET_profiling_ADMET-AI.ipynb`](notebooks/ADMET_profiling_ADMET-AI.ipynb)). ADMET-AI (Chemprop graph neural networks trained on the Therapeutics Data Commons) predicts 50+ endpoints — solubility, permeability, BBB, CYP inhibition, hERG, AMES, DILI, clearance — each reported as a **percentile vs. approved drugs**. For FA19: good Caco-2 permeability and oral-bioavailability percentiles, low BBB (appropriate for a peripheral COX-2 target), with **low aqueous solubility (≈17th percentile) as its main developability flag**.
+**ADMET profile — all 24 molecules** ([`notebooks/ADMET_profiling_ADMET-AI.ipynb`](notebooks/ADMET_profiling_ADMET-AI.ipynb)). ADMET-AI (Chemprop graph neural networks trained on the Therapeutics Data Commons) predicts 41 endpoints — solubility, permeability, BBB, CYP inhibition, hERG, AMES, DILI, clearance — each reported as a **percentile vs. approved drugs**. For FA19: good Caco-2 permeability and oral-bioavailability percentiles, low BBB (appropriate for a peripheral COX-2 target), with **low aqueous solubility (≈17th percentile) as its main developability flag**.
 
 | | |
 |:--:|:--:|
@@ -135,9 +157,7 @@ Two machine-learning layers complement the physics-based screening and docking.
 
 **Real results (all 24 docked, no failures):** affinities span −6.85 to −9.14 kcal/mol. **FA19 docks at −8.2 kcal/mol (rank #8 of 24) — within 0.1 kcal/mol of the MOE −8.3**, an independent cross-validation of the lead's binding by a second engine and force field. The strongest binders are the benzoxazines (FA20–23) and the bulky benzoyl esters (FA16–18), consistent with the accessory-pocket hypothesis. Ligand efficiency (affinity ÷ heavy atoms) reshuffles the order — the smaller acids (e.g. FA2) are most efficient per atom — which is why both metrics are reported in [`data/docking_results.csv`](data/docking_results.csv).
 
-For a single, fully-annotated walkthrough, [`notebooks/FA19_COX2_Vina_redocking.ipynb`](notebooks/FA19_COX2_Vina_redocking.ipynb) fetches COX-2, derives the grid box from the co-crystallised celecoxib, docks FA19, and benchmarks against the MOE −8.3 kcal/mol. Both include a **celecoxib redocking positive control** — the redock RMSD (target < 2 Å) is what makes the protocol trustworthy. Vina won't reproduce −8.3 exactly (different scoring function); agreement within ~1 kcal/mol is the honest claim.
-
-*(An AI-scored variant using gnina's CNN is in [`notebooks/AI_Docking_gnina_FA19_COX2.ipynb`](notebooks/AI_Docking_gnina_FA19_COX2.ipynb) — it needs a working GPU/CUDA setup, so Vina above is the reliable default.)*
+The batch notebook contains a **celecoxib redocking positive control** cell — but it has **not been executed**, so no redock RMSD exists in this repository. Until it is run, the docking protocol here is unvalidated, and the affinity table below should be read as a run that is not captured in this repo.
 
 ---
 
@@ -193,7 +213,6 @@ The condensation route originated at **Hoshi University (Japan)** (pyrrolidine, 
 ## Honest limitations
 
 - **QED method matters.** RDKit default QED for FA19 is ~0.50. A different tool/weighting can give other numbers (e.g. 0.74); always state the method behind any reported value.
-- **The library here is representative** to demonstrate the pipeline; load the exact FA1–FA24 SMILES for the real conclusions.
 - **No experimental bioactivity.** Predicted properties are not assays. `qsar_template.py` is a ready scaffold for a supervised COX-2 model but requires labelled data (e.g. ChEMBL IC50).
 - **Docking ≠ proof of activity.** It prioritises; MD and, ultimately, wet-lab assays substantiate.
 
@@ -201,7 +220,6 @@ The condensation route originated at **Hoshi University (Japan)** (pyrrolidine, 
 
 ## Roadmap
 
-- [ ] Load real FA1–FA24 SMILES and re-screen
 - [ ] Dock all gate-passing candidates; confirm celecoxib redock RMSD < 2 Å
 - [x] Add YASARA MD analysis (RMSD, Rg, H-bond occupancy)
 - [x] Document synthesis + NMR/FTIR confirmation

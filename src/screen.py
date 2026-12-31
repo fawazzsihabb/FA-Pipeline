@@ -5,9 +5,7 @@ Phase: DESIGN / TEST (DMTA). Computes molecular properties, applies drug-likenes
 filters, scores synthetic accessibility, benchmarks similarity to a known COX-2
 inhibitor (celecoxib), and ranks candidates through a screening funnel.
 
-NOTE: the library below is a REPRESENTATIVE ferulic-acid derivative set used to
-demonstrate the pipeline end-to-end. Replace `data/library.csv` with the exact
-FA1-FA24 SMILES to screen the real set; the rest of the pipeline is unchanged.
+NOTE: `data/library.csv` holds the real FA1-FA24 series; the rest of the pipeline is unchanged.
 """
 import os, sys, json
 import numpy as np
